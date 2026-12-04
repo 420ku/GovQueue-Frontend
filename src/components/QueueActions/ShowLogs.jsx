@@ -11,12 +11,8 @@ import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  "& .MuiDialogContent-root": {
-    padding: theme.spacing(2),
-  },
-  "& .MuiDialogActions-root": {
-    padding: theme.spacing(1),
-  },
+  "& .MuiDialogContent-root": { padding: theme.spacing(2) },
+  "& .MuiDialogActions-root": { padding: theme.spacing(1) },
 }));
 
 function BootstrapDialogTitle(props) {
@@ -25,7 +21,7 @@ function BootstrapDialogTitle(props) {
   return (
     <DialogTitle sx={{ m: 0, p: 2 }} {...other}>
       {children}
-      {onClose ? (
+      {onClose && (
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -38,7 +34,7 @@ function BootstrapDialogTitle(props) {
         >
           <CloseIcon />
         </IconButton>
-      ) : null}
+      )}
     </DialogTitle>
   );
 }
@@ -50,37 +46,35 @@ BootstrapDialogTitle.propTypes = {
 
 export default function ShowLogs({ queueId, agencyId, title, setOpenLogs }) {
   const [logs, setLogs] = useState(null);
-  const dateStart = dayjs(new Date()).format("YYYY-MM-DD");
-  const dateEnd = dayjs(new Date()).add(1, "day").format("YYYY-MM-DD");
+  const dateStart = dayjs().format("YYYY-MM-DD");
+  const dateEnd = dayjs().add(1, "day").format("YYYY-MM-DD");
 
-  const handleClose = () => {
-    setOpenLogs(false);
-  };
+  const handleClose = () => setOpenLogs(false);
 
   useEffect(() => {
-    socket.emit("getLogs", { dateStart, dateEnd, queueId, agencyId });
-
-    socket.on("getLogs", (logs) => {
-      setLogs(logs);
-    });
-
-    return () => socket.off("getLogs");
-  }, []);
+    socket.timeout(10000).emit(
+      "getLogs",
+      { dateStart, dateEnd, queueId, agencyId },
+      (error, result) => {
+        if (!error) setLogs(Array.isArray(result) ? result : []);
+      }
+    );
+  }, [agencyId, dateEnd, dateStart, queueId]);
 
   return (
     <>
-      {logs != null && (
+      {logs !== null && (
         <BootstrapDialog
           onClose={handleClose}
           aria-labelledby="customized-dialog-title"
-          open={true}
+          open
         >
           <BootstrapDialogTitle
             id="customized-dialog-title"
             onClose={handleClose}
             sx={{ paddingX: "10px", textAlign: "center" }}
           >
-            {title ? title : "Logs"}
+            {title || "Logs"}
           </BootstrapDialogTitle>
           <DialogContent sx={{ paddingY: "50px" }}>
             <LogTable logs={logs} />

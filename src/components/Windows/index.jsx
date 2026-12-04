@@ -4,47 +4,44 @@ import Window from "./Window";
 import { CheckScreenSize } from "../../hooks/CheckScreenSize";
 
 export default function Windows({ queues, minWidth }) {
-    const { width } = CheckScreenSize();
+  const { width } = CheckScreenSize();
+  const sortedQueues = [...queues].sort(
+    (first, second) => new Date(second.updated_at) - new Date(first.updated_at)
+  );
 
-    // Sort the queues by updated_at
-    const sortedQueues = [...queues].sort((a, b) => {
-        const dateA = new Date(a.updated_at);
-        const dateB = new Date(b.updated_at);
-        return dateB - dateA; // Sort in descending order (most recent first)
-    });
-
-    return (
-        <Box
-            sx={{
-                overflowX: "auto",
-                padding: "20px 15px",
-                marginY: "10px",
-                width: "100%",
-                borderRadius: "10px",
-            }}
-        >
-            <Stack
-                sx={{
-                    display: "flex",
-                    justifyContent: "space-around",
-                    flexDirection: width < 400 ? "column" : "row",
-                    gap: "20px",
-                    minWidth: "fit-content",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                }}
-            >
-                {sortedQueues.map((q) => (
-                    <Window
-                        key={q.name + q.queue_id}
-                        queueId={q.queue_id}
-                        minWidth={minWidth}
-                        name={q.name}
-                        number={q.current_number}
-                        updated={new Date(q.updated_at)}
-                    />
-                ))}
-            </Stack>
-        </Box>
-    );
+  return (
+    <Box
+      sx={{
+        overflowX: "auto",
+        padding: "20px 15px",
+        marginY: "10px",
+        width: "100%",
+        borderRadius: "10px",
+      }}
+    >
+      <Stack
+        sx={{
+          display: "flex",
+          justifyContent: "space-around",
+          flexDirection: width < 400 ? "column" : "row",
+          gap: "20px",
+          minWidth: "fit-content",
+          alignItems: "center",
+          flexWrap: "wrap",
+        }}
+      >
+        {sortedQueues.map((queue) => (
+          <Window
+            key={queue.name + queue.queue_id}
+            queueId={queue.queue_id}
+            agencyId={queue.agency_id}
+            minWidth={minWidth}
+            name={queue.name}
+            number={queue.current_number}
+            updated={new Date(queue.updated_at)}
+          />
+        ))}
+      </Stack>
+    </Box>
+  );
 }

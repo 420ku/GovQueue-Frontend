@@ -17,25 +17,28 @@ import Admin from "./pages/AdminPage";
 import { useEffect } from "react";
 import { socket } from "./helpers/socket";
 import Register from "./pages/AdminPage/Register";
+import ResetPassword from "./pages/PublicWebsite/ResetPassword";
 
 export default function App() {
-  const { updateAgency } = agencyStore();
-  const { updateQueue, removeQueue } = queuesStore();
+  const updateAgency = agencyStore((state) => state.updateAgency);
+  const updateQueue = queuesStore((state) => state.updateQueue);
+  const removeQueue = queuesStore((state) => state.removeQueue);
+
   useEffect(() => {
-    (async () => {
-      socket.on("updateAgency", (agency) => {
-        updateAgency(agency);
-      });
+    const handleAgencyUpdate = (agency) => updateAgency(agency);
+    const handleQueueUpdate = (queue) => updateQueue(queue);
+    const handleQueueRemoval = (queue) => removeQueue(queue);
 
-      socket.on("updateQueue", (queue) => {
-        updateQueue(queue);
-      });
+    socket.on("updateAgency", handleAgencyUpdate);
+    socket.on("updateQueue", handleQueueUpdate);
+    socket.on("removeQueue", handleQueueRemoval);
 
-      socket.on("removeQueue", (queue) => {
-        removeQueue(queue);
-      });
-    })();
-  }, []);
+    return () => {
+      socket.off("updateAgency", handleAgencyUpdate);
+      socket.off("updateQueue", handleQueueUpdate);
+      socket.off("removeQueue", handleQueueRemoval);
+    };
+  }, [updateAgency, updateQueue, removeQueue]);
 
   return (
     <>
@@ -46,6 +49,7 @@ export default function App() {
             <Route path="about" element={<About />} />
             <Route path="support" element={<Support />} />
             <Route path="register" element={<Register />} />
+            <Route path="reset-password" element={<ResetPassword />} />
             <Route path="agency/:id" element={<Agency />} />
             <Route
               path="*"

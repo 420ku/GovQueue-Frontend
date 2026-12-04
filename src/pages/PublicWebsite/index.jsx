@@ -6,52 +6,43 @@ import agencyStore from "../../stores/agencyStore";
 import queuesStore from "../../stores/queuesStore";
 import getUserData from "./../../helpers/getCleintData";
 import userStore from "../../stores/userStore";
-import { setSessionStorage, getSessionStorage } from "./../../helpers/sessionStorage.js";
+import { setSessionStorage, getSessionStorage } from "../../helpers/sessionStorage";
 import utilityStore from "../../stores/utilityStore";
 
 export default function Public() {
-    const { setAgencies, updateAgency } = agencyStore();
-    const { setQueues, updateQueue, removeQueue } = queuesStore();
-    const { setVisitorCount } = userStore();
-    const { setIsLoading } = utilityStore();
+  const setAgencies = agencyStore((state) => state.setAgencies);
+  const setQueues = queuesStore((state) => state.setQueues);
+  const setVisitorCount = userStore((state) => state.setVisitorCount);
+  const setIsLoading = utilityStore((state) => state.setIsLoading);
 
-    useEffect(() => {
-        (async () => {
-            try {
-                const activeSession = !!getSessionStorage("active");
-                const userData = getUserData();
-                userData.active = activeSession;
-                setIsLoading(true);
-                socket.emit("getInitialData", userData, (data) => {
-                    setSessionStorage("active", true);
-                    const { agencies, queues, visitors } = data;
-                    setAgencies(agencies);
-                    setQueues(queues);
-                    setVisitorCount(visitors.count);
-                    setIsLoading(false);
-                });
+  useEffect(() => {
+    const activeSession = Boolean(getSessionStorage("active"));
+    const userData = {
+      ...getUserData(),
+      active: activeSession,
+    };
 
-                socket.on("updateAgency", (agency) => {
-                    updateAgency(agency);
-                });
+    setIsLoading(true);
 
-                socket.on("updateQueue", (queue) => {
-                    updateQueue(queue);
-                });
+    socket.timeout(10000).emit("getInitialData", userData, (error, data) => {
+      if (error || !data || data.error) {
+        console.error("Unable to fetch initial GovQueue data.");
+        setIsLoading(false);
+        return;
+      }
 
-                socket.on("removeQueue", (queue) => {
-                    removeQueue(queue);
-                });
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            }
-        })();
-    }, []);
+      setSessionStorage("active", true);
+      setAgencies(data.agencies || []);
+      setQueues(data.queues || []);
+      setVisitorCount(data.visitors?.count ?? 0);
+      setIsLoading(false);
+    });
+  }, [setAgencies, setQueues, setVisitorCount, setIsLoading]);
 
-    return (
-        <>
-            <NavBar />
-            <Outlet />
-        </>
-    );
+  return (
+    <>
+      <NavBar />
+      <Outlet />
+    </>
+  );
 }
