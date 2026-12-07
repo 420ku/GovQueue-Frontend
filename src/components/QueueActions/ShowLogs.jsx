@@ -47,7 +47,7 @@ BootstrapDialogTitle.propTypes = {
 export default function ShowLogs({ queueId, agencyId, title, setOpenLogs }) {
   const [logs, setLogs] = useState(null);
   const dateStart = dayjs().format("YYYY-MM-DD");
-  const dateEnd = dayjs().add(1, "day").format("YYYY-MM-DD");
+  const dateEnd = dayjs().format("YYYY-MM-DD");
 
   const handleClose = () => setOpenLogs(false);
 

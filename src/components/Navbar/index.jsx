@@ -9,6 +9,7 @@ import DateTime from "./DateTime";
 import searchStore from "../../stores/searchStore";
 import { Box, Grid } from "@mui/material";
 import { CheckScreenSize } from "../../hooks/CheckScreenSize";
+import ConnectionStatus from "../ConnectionStatus";
 
 export default function NavBar() {
     const { width } = CheckScreenSize();
@@ -30,7 +31,10 @@ export default function NavBar() {
                         </Grid>
                     )}
                     <Grid item flexGrow={width < 486 ? 1 : 0} sx={{ px: 1 }}>
-                        {showSearch ? <Search /> : <DateTime />}
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <ConnectionStatus />
+                            {showSearch ? <Search /> : <DateTime />}
+                        </Box>
                     </Grid>
                 </Grid>
             </Toolbar>

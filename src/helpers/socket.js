@@ -2,8 +2,8 @@ import io from "socket.io-client";
 
 const URL = import.meta.env.VITE_SERVER_URL;
 
-// Vercel Functions do not guarantee sticky sessions for HTTP polling.
-// Connect directly over WebSocket to avoid polling handshake 400 errors.
+// Retry acknowledged events over WebSocket. Queue counter actions include a stable
+// requestId so a retry cannot apply the same increment twice.
 export const socket = io(URL, {
     transports: ["websocket"],
     withCredentials: true,
@@ -12,6 +12,8 @@ export const socket = io(URL, {
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,
     timeout: 10000,
+    retries: 2,
+    ackTimeout: 10000,
 });
 
 socket.on("connect_error", (error) => {

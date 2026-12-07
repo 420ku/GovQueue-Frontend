@@ -8,9 +8,10 @@ import FetchData from "../../hooks/FetchData";
 import LoadingScreen from "../../components/LoadingScreen";
 import { getSessionStorage, setSessionStorage } from "../../helpers/sessionStorage";
 import FitToScreen from "../../components/FitToScreen";
+import { socket } from "../../helpers/socket";
 
 export default function Admin() {
-    const { data, isFetching, fetchData } = FetchData();
+    const { data, fetchData } = FetchData();
     const { loggedIn, setLoggedIn } = userStore();
     const { setQueues } = queuesStore();
     const [initialLoad, setInitialLoad] = useState(true);
@@ -18,18 +19,30 @@ export default function Admin() {
     const agency = getSessionStorage("agency");
 
     useEffect(() => {
-        (async () => {
-            if (user && agency) {
-                setLoggedIn(true);
+        if (user && agency) setLoggedIn(true);
+
+        let mounted = true;
+        const validateSession = async () => {
+            try {
+                await fetchData(import.meta.env.VITE_SERVER_URL + "/users/login/status", {
+                    credentials: "include",
+                });
+            } catch (error) {
+                if (mounted) {
+                    console.error("GovQueue admin session validation failed:", error.message);
+                }
             }
-            const options = {
-                credentials: "include",
-            };
+        };
 
-            await fetchData(`${import.meta.env.VITE_SERVER_URL}/users/login/status`, options);
-        })();
-
+        // Validate immediately, then refresh authoritative queue state after each reconnect.
+        validateSession();
+        socket.on("connect", validateSession);
         setInitialLoad(false);
+
+        return () => {
+            mounted = false;
+            socket.off("connect", validateSession);
+        };
     }, []);
 
     useEffect(() => {

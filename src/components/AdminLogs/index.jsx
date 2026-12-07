@@ -9,7 +9,7 @@ import { getSessionStorage } from "../../helpers/sessionStorage";
 import FitToScreen from "../FitToScreen";
 
 const initialStartDate = dayjs();
-const initialEndDate = dayjs().add(1, "day");
+const initialEndDate = dayjs();
 
 export default function AdminLogs() {
   const URL = import.meta.env.VITE_SERVER_URL;

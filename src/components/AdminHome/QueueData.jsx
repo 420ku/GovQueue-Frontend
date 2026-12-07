@@ -8,6 +8,11 @@ import { socket } from "../../helpers/socket";
 import { StyledTableCell, StyledTableRow } from "./StyledTableElements";
 import DoDisturbIcon from "@mui/icons-material/DoDisturb";
 
+function createRequestId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  throw new Error("This browser cannot generate a secure queue action ID. Update your browser.");
+}
+
 export default function QueueData({ queue, hidden }) {
   const [open, setOpen] = useState(false);
   const [disableUpdate, setDisableUpdate] = useState(false);
@@ -21,10 +26,18 @@ export default function QueueData({ queue, hidden }) {
       return;
     }
 
+    let requestId;
+    try {
+      requestId = createRequestId();
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+
     setDisableUpdate(true);
     socket.timeout(10000).emit(
       "updateQueue",
-      { queueId: queue.queue_id, ...action },
+      { requestId, queueId: queue.queue_id, ...action },
       (error, response) => {
         setDisableUpdate(false);
         if (error || !response?.success) {
@@ -35,7 +48,7 @@ export default function QueueData({ queue, hidden }) {
   };
 
   const increaseNumber = () => {
-    // The server performs the increment atomically; never send a stale client number.
+    // The server increments atomically and deduplicates retries by requestId.
     sendQueueAction({ actionType: "increment" });
   };
 

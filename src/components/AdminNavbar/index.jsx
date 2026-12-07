@@ -7,15 +7,16 @@ import { dark } from "./../../themes/MyTheme";
 import userStore from "../../stores/userStore";
 import { Box, Grid } from "@mui/material";
 import Logout from "./Logout";
+import ConnectionStatus from "../ConnectionStatus";
 
 export default function AdminNavbar() {
-    const { setLoggedIn, loggedIn } = userStore();
+    const { loggedIn } = userStore();
 
     const pages = [
-        { nav: "Home", link: `/admin` },
-        { nav: "Logs", link: `/admin/logs` },
-        { nav: "Support", link: `/admin/support` },
-        { nav: "Settings", link: `/admin/settings` },
+        { nav: "Home", link: "/admin" },
+        { nav: "Logs", link: "/admin/logs" },
+        { nav: "Support", link: "/admin/support" },
+        { nav: "Settings", link: "/admin/settings" },
     ];
 
     return (
@@ -34,7 +35,10 @@ export default function AdminNavbar() {
                                 <AdminNavLink pages={pages} />
                             </Grid>
                             <Grid item>
-                                <Logout />
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                    <ConnectionStatus />
+                                    <Logout />
+                                </Box>
                             </Grid>
                         </>
                     )}
